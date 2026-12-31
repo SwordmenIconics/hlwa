@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FAF6F1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Story QNA — A Little Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #FAF6F1;
+      --paper-2: #F2EAE3;
+      --ink: #2A2522;
+      --muted: #6A625D;
+      --soft: #8A827D;
+      --accent: #7A4A4A;
+      --accent-soft: #E6D2CB;
+      --line: rgba(42, 37, 34, 0.12);
+      --line-strong: rgba(42, 37, 34, 0.22);
+      --surface: rgba(255, 253, 251, 0.82);
+      --surface-strong: #FFFDFC;
+      --shadow: 0 10px 36px rgba(42, 37, 34, 0.05);
+      --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 800px 620px at 8% 4%, rgba(237, 218, 211, 0.75) 0%, transparent 70%),
+        radial-gradient(ellipse 720px 560px at 92% 88%, rgba(221, 214, 230, 0.6) 0%, transparent 70%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Soft warm glow + paper grain */
+    .ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.55;
+      filter: blur(4px);
+      animation: floatOrb 20s ease-in-out infinite;
+    }
+    .ambient-orb--a {
+      width: min(42vw, 500px); height: min(42vw, 500px);
+      top: 6%; right: -8%;
+      background: radial-gradient(circle at 35% 35%, #EDDAD3 0%, rgba(237, 218, 211, 0.45) 38%, transparent 72%);
+    }
+    .ambient-orb--b {
+      width: min(36vw, 440px); height: min(36vw, 440px);
+      bottom: 4%; left: -8%;
+      background: radial-gradient(circle at 40% 40%, #E2D9EA 0%, rgba(226, 217, 234, 0.45) 38%, transparent 72%);
+      animation-direction: reverse;
+      animation-duration: 24s;
+    }
+    .ambient-grain {
+      position: absolute; inset: 0; opacity: 0.035; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+    @keyframes floatOrb {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      33% { transform: translate3d(-16px, 18px, 0) scale(1.02); }
+      66% { transform: translate3d(14px, -12px, 0) scale(0.98); }
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(1px, 1px, 1px, 1px);
+      white-space: nowrap; border: 0;
+    }
+    ::selection { background: #E8D6D0; color: #2A2522; }
+
+    /* Centered editorial column */
+    .page {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 828px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      display: flex; flex-direction: column; justify-content: safe center;
+      padding: 24px 24px 40px;
+      padding-top: calc(24px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* --------------------------
+       Minimal header
+       -------------------------- */
+    .site-header {
+      width: 100%; max-width: 780px;
+      margin: 0 auto 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 12px;
+      margin: 0;
+      font-size: 12px; font-weight: 500;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--accent); flex-shrink: 0; }
+    .progress-count {
+      font-size: 12px; font-variant-numeric: tabular-nums;
+      font-weight: 500; letter-spacing: 0.08em; color: var(--accent);
+    }
+
+    /* --------------------------
+       Unified editorial card & slide transitions
+       -------------------------- */
+    .editorial-card[hidden], .summary[hidden] { display: none; }
+    .editorial-card {
+      width: 100%; max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 40px;
+      background:
+        radial-gradient(ellipse 70% 50% at 90% 0%, color-mix(in srgb, var(--accent-soft) 22%, transparent) 0%, transparent 100%),
+        linear-gradient(180deg, rgba(255, 253, 251, 0.92) 0%, rgba(250, 245, 240, 0.84) 100%);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      opacity: 1; transform: translate3d(0, 0, 0);
+      transition: opacity 0.3s var(--ease), transform 0.34s var(--ease);
+    }
+    .editorial-card.is-leaving { opacity: 0; transform: translate3d(-14px, 0, 0); }
+    .editorial-card.is-entering { opacity: 0; transform: translate3d(14px, 0, 0); transition: none; }
+
+    /* Story section inside the shared card */
+    .story-section { display: flex; flex-direction: column; min-height: 0; }
+    .story-body { overflow-y: auto; max-height: min(40svh, 340px); padding-right: 6px; overscroll-behavior: contain; }
+    .part-label {
+      display: inline-flex; align-items: center; gap: 12px;
+      margin: 0 0 14px;
+      font-size: 12px; font-weight: 600;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--accent);
+    }
+    .part-label::before { content: ''; width: 26px; height: 1px; background: var(--accent); flex-shrink: 0; }
+    .story-title {
+      margin: 0 0 14px;
+      font-family: var(--serif); font-size: clamp(1.75rem, 3.6vw, 2.3rem);
+      font-weight: 600; line-height: 1.2; letter-spacing: -0.015em;
+      color: var(--ink); text-wrap: balance;
+    }
+    .story-paragraph {
+      margin: 0;
+      font-size: 16px; line-height: 1.68; color: var(--muted);
+      font-style: normal;
+      max-width: 60ch; text-wrap: pretty;
+    }
+    .story-paragraph + .story-paragraph { margin-top: 12px; }
+
+    /* Subtle 1px divider between story and question inside the card */
+    .section-divider {
+      display: flex; align-items: center; gap: 14px;
+      margin: 26px 0 24px;
+      color: var(--accent);
+    }
+    .divider-line { flex: 1; height: 1px; background: var(--line); }
+    .divider-label {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--soft); white-space: nowrap;
+    }
+
+    /* --------------------------
+       Question + options
+       -------------------------- */
+    .question-block { padding: 0; }
+    .question-text {
+      margin: 0 0 16px;
+      font-family: var(--serif);
+      font-size: clamp(1.3rem, 2.6vw, 1.65rem);
+      font-weight: 600; line-height: 1.32; color: var(--ink);
+      text-wrap: balance;
+    }
+    .q-options { display: flex; flex-direction: column; gap: 8px; }
+    .option {
+      display: flex; align-items: center; gap: 13px;
+      width: 100%; min-height: 46px; padding: 11px 14px;
+      font-size: 14.5px; line-height: 1.4; color: var(--ink);
+      text-align: left;
+      background: rgba(255, 253, 251, 0.62);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.25s var(--ease), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .option:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 253, 251, 0.95);
+      border-color: rgba(122, 74, 74, 0.34);
+    }
+    .option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .option.is-selected {
+      background: color-mix(in srgb, var(--accent-soft) 32%, var(--surface-strong));
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .option-mark {
+      width: 17px; height: 17px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid var(--line-strong);
+      display: grid; place-items: center;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+    .option-mark::after {
+      content: ''; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent);
+      transform: scale(0);
+      transition: transform 0.25s var(--ease);
+    }
+    .option.is-selected .option-mark { border-color: var(--accent); }
+    .option.is-selected .option-mark::after { transform: scale(1); }
+    .option-label { flex: 1; }
+    .option-hint { font-size: 11px; letter-spacing: 0.03em; color: var(--soft); }
+    .option.is-selected .option-hint { color: var(--accent); }
+
+    /* Collapsible custom answer field */
+    .other-field {
+      max-height: 0; opacity: 0; overflow: hidden;
+      transform: translateY(-6px); margin-top: 0;
+      transition: max-height 0.42s var(--ease), opacity 0.32s ease, transform 0.32s ease, margin-top 0.32s ease;
+    }
+    .other-field.is-open { max-height: 280px; opacity: 1; transform: translateY(0); margin-top: 10px; }
+    .other-input {
+      display: block; width: 100%; min-height: 84px;
+      padding: 12px 14px;
+      font-size: 14.5px; line-height: 1.6; color: var(--ink);
+      background: rgba(255, 253, 251, 0.8);
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      resize: vertical;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+    .other-input::placeholder { color: var(--soft); }
+    .other-input:hover { border-color: rgba(122, 74, 74, 0.35); }
+    .other-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface-strong);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+    .other-hint { margin: 8px 0 0; font-size: 11px; color: var(--soft); }
+
+    /* --------------------------
+       Bottom navigation
+       -------------------------- */
+    .deck-nav {
+      display: flex; align-items: center; justify-content: flex-end;
+      margin-top: 24px;
+    }
+    .btn-ghost, .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      font-size: 14px; font-weight: 500;
+      border-radius: 3px; cursor: pointer;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.25s var(--ease), box-shadow 0.3s ease, background-color 0.3s ease, color 0.25s ease, border-color 0.3s ease;
+    }
+    .btn-ghost {
+      min-height: 44px; padding: 10px 14px;
+      color: var(--muted); border: 1px solid transparent;
+    }
+    .btn-ghost:hover { color: var(--ink); background: rgba(128, 128, 128, 0.08); }
+    .btn-ghost:focus-visible, .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .btn-primary {
+      min-height: 46px; padding: 12px 24px;
+      color: var(--paper); background: var(--ink); border: 1px solid var(--ink);
+      white-space: nowrap;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14); background: #3A322E; }
+    .btn-primary:active { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+    .btn-primary svg { transition: transform 0.25s ease; }
+    .btn-primary:hover svg { transform: translateX(4px); }
+    .btn-primary.is-pending {
+      color: var(--muted); background: transparent; border-color: var(--line-strong);
+    }
+    .btn-primary.is-pending:hover {
+      color: var(--ink); background: rgba(255, 253, 251, 0.7); box-shadow: 0 8px 20px rgba(42, 37, 34, 0.06);
+    }
+    .nav-arrow { display: inline-block; transition: transform 0.25s ease; }
+    .btn-ghost:hover .nav-arrow { transform: translateX(-3px); }
+
+    /* --------------------------
+       Summary view
+       -------------------------- */
+    .summary {
+      width: 100%; max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 40px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      opacity: 0; transform: translateY(14px);
+      transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+    }
+    .summary.is-visible { opacity: 1; transform: translateY(0); }
+    .summary-title {
+      margin: 18px 0 8px;
+      font-family: var(--serif); font-size: clamp(2rem, 4vw, 2.6rem);
+      font-weight: 600; line-height: 1.15; color: var(--ink);
+    }
+    .summary-subtitle { margin: 0 0 28px; font-size: 14px; color: var(--muted); }
+    .summary-list { display: flex; flex-direction: column; gap: 18px; }
+    .summary-item {
+      padding: 22px 24px;
+      background: var(--surface-strong);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+    .summary-item-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .summary-part {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .summary-story {
+      margin: 0; font-family: var(--serif); font-size: 21px;
+      font-weight: 600; line-height: 1.3; color: var(--ink);
+    }
+    .summary-question { margin: 0 0 12px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+    .summary-answer {
+      margin: 0; padding-top: 14px; border-top: 1px solid var(--line);
+      font-family: var(--serif); font-size: 18px; line-height: 1.55; color: var(--ink);
+      white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .summary-item.is-empty .summary-answer {
+      font-family: var(--sans); font-size: 13px; font-style: italic; color: var(--soft);
+    }
+    .summary-actions {
+      margin-top: 28px; padding-top: 22px;
+      border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .save-status {
+      min-height: 1.3em; margin: 12px 0 0; text-align: right;
+      font-size: 12px; font-style: italic; color: var(--accent);
+      opacity: 0; transform: translateY(4px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .save-status.is-visible { opacity: 1; transform: translateY(0); }
+
+    /* --------------------------
+       Responsive & reduced motion
+       -------------------------- */
+    @media (max-width: 760px) {
+      .page { padding: 20px 16px 36px; padding-top: calc(20px + env(safe-area-inset-top, 0px)); }
+      .site-header { margin-bottom: 14px; }
+      .editorial-card, .summary { padding: 24px 20px; }
+      .section-divider { margin: 24px 0 22px; }
+      .summary-item { padding: 18px 20px; }
+    }
+    @media (max-width: 560px) {
+      .deck-nav .btn-primary { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--a"></div>
+    <div class="ambient-orb ambient-orb--b"></div>
+    <div class="ambient-grain"></div>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <p class="eyebrow">Story QNA</p>
+      <span class="progress-count" id="progressCount" aria-live="polite">01 / 04</span>
+    </header>
+
+    <main>
+      <p class="sr-only" id="slideAnnouncement" aria-live="polite"></p>
+
+      <section class="editorial-card" id="slidePanel" aria-label="Story and question">
+        <!-- Story, divider, question, options, and action rendered by JS -->
+      </section>
+
+      <section class="summary" id="summary" hidden aria-labelledby="summaryTitle">
+        <p class="eyebrow">Story QNA</p>
+        <h2 class="summary-title" id="summaryTitle">What you shared</h2>
+        <p class="summary-subtitle" id="summaryCount"></p>
+        <div class="summary-list" id="summaryList"></div>
+        <div class="summary-actions">
+          <button class="btn-ghost" id="editBtn" type="button">
+            <span class="nav-arrow" aria-hidden="true">&larr;</span>
+            <span>Edit answers</span>
+          </button>
+          <button class="btn-ghost" id="startOverBtn" type="button">Start over</button>
+        </div>
+        <p class="save-status" id="saveStatus" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==========================================================
+       * EDIT HERE: paste your real story text and questions below.
+       * Each slide has:
+       *   id         — a unique short key (used for localStorage)
+       *   storyTitle — optional heading above the story
+       *   storyText  — a string OR an array of paragraph strings
+       *   question   — the question shown below the hairline divider
+       *   options    — exactly 3 preset answer strings
+       * An "Other" option with a textarea is added automatically.
+       * Add or remove slide objects to change the number of parts.
+       * ========================================================== */
+      const STORY_QNA_SLIDES = [
+        {
+          id: 'q1',
+          storyTitle: 'How It All Started...',
+          storyText: [
+            'Our conversations started quite randomly. I honestly didn\'t expect that a random beginning would turn into such nice conversations.',
+            'From sharing study materials and random information to discussing general thoughts and sometimes even personal opinions, we\'ve talked about quite a few different things.',
+            'And when I think about it, I just realised that all of this started barely 30 days ago. Funny how quickly time passes when conversations are interesting, isn\'t it? 😂',
+            'It\'s interesting how you can start talking to someone without any particular expectations and gradually discover different thoughts, perspectives and little things along the way.',
+            'I guess that\'s one of the nice things about getting to know someone — you never really know what an ordinary conversation might lead to.',
+            'And well, this is just a little collection of those thoughts and experiences. :)'
+          ],
+          question: 'Have you ever started conversation for one reason and ended up discussing about random thoughts and ideas?',
+          options: ['yes, happens quiet often!', 'Sometimes, when the conversation gets intresting.', 'Not really, Conversations are usually predictable']
+        },
+        {
+          id: 'q2',
+          storyTitle: 'A Question I Never Asked...',
+          storyText: [
+            'Remember the crush-confession story I told you about?',
+            'Well, a few days after that conversation, I started going for my evening walks again. And on a couple of occasions, I happened to see her on the bus.',
+            'For a moment, I actually thought about asking her something I\'d been curious about: "What made you confess? What did you see in me?"',
+            'But somehow, the thought of asking that question felt a little awkward 😭.',
+            'So, instead of finding out the answer, I simply got off the bus at my stop and continued with my day.',
+            'And well, that question remains unanswered 🥲.'
+          ],
+          question: 'Should I have gone and asked her, or was it better to leave it alone?',
+          options: ['Depends on the situation', 'Better to leave it alone', 'You should\'ve gone and asked her!']
+        },
+        {
+          id: 'q3',
+          storyTitle: 'The Unsend Era 😂',
+          storyText: [
+            "When our conversations had just started, you might have noticed that I used to unsend messages quite easily.",
+            "In fact, you even pointed it out once! 😂",
+            "Well, the reality was that back then, I used to overthink a little before sending something. I'd wonder whether you'd judge me or perhaps find what I said a little weird.",
+            "But look at that now! I don't really unsend or delete messages like I used to, because now I didnt feel that uncomfortable while talking to you.",
+            "I guess I've gradually figured out how to express my thoughts over text without constantly second-guessing myself.",
+            "Seems like I've finally graduated from the Unsend Department. 😂"
+          ],
+          question: 'Do you think I\'ve started using emojis more often than I used to ?',
+          options: ['Yes, definitely 😂', 'A little more than before.', 'Haven\'t really noticed!']
+        },
+        {
+          id: 'q4',
+          storyTitle: 'The Offline Mystery 😂',
+          storyText: [
+            "It's kind of funny when I think about it. We've had quite a few conversations online, discussed different things, shared thoughts and even got to know a little about each other.",
+            "But whenever we've happened to be around each other in person, we somehow haven't really had a proper conversation yet.",
+            "We've stood nearby on a few occasions, but our conversations have somehow remained limited to our chats. 😂",
+            "Have you ever noticed this little contrast too? We can comfortably talk over messages, but when it comes to meeting in person, we haven't quite broken that ice yet.",
+            "Maybe it's just one of those funny little coincidences, or perhaps neither of us has found the right moment to start a conversation.",
+            "Anyway, I just found this interesting and thought I'd bring it up! :)"
+          ],
+          question: 'What do you think could be the reason we\'ve never really talked in person?',
+          options: ['I feel a little awkward. 😔', 'I think you might feel awkward. 😂', 'Don\'t want to talk offline.']
+        },
+        {
+          id: 'q5',
+          storyTitle: "One Last Message of Today's Story 🤠",
+          storyText: [
+            "And before we move ahead, there's just one little thing I wanted to say.",
+            "If you ever need help with something, feel like sharing your thoughts, or simply need a little space to talk, you can always reach out to me.",
+            "You don't have to think twice about how to put your thoughts into words, whether they sound silly, random, confusing or even a little unusual. I won't judge you for your personality, your opinions or the way you express yourself.",
+            "You don't always have to have something interesting to say, either. Sometimes, a random conversation is more than enough.",
+            "And if you ever feel like sharing something that's been on your mind, I'll be happy to listen. I might not always have the perfect advice, but I'll genuinely try to understand what you're saying.",
+            "Of course, there's never any pressure to share anything. Everyone has their own comfort zone, and I respect that.",
+            "Just remember, you can talk freely whenever you feel like it. :)",
+            "Anyway, that's all for today's little stories. I hope you enjoyed exploring them! 😁"
+          ],
+          question: 'Do you feel comfortable sharing your thoughts and opinions with me?',
+          options: ['Yes, I do! 😊', 'I\'m still getting comfortable.', 'It depends on the topic.']
+        }
+      ];
+
+      // Normalize so storyText works as a string or an array of paragraphs.
+      STORY_QNA_SLIDES.forEach(function (item, index) {
+        if (!item.id) item.id = 'q' + (index + 1);
+        if (typeof item.storyText === 'string') {
+          item.storyText = item.storyText.split(/\n\s*\n|\n/).map(function (part) {
+            return part.trim();
+          }).filter(Boolean);
+        } else if (!Array.isArray(item.storyText)) {
+          item.storyText = [];
+        }
+        if (!Array.isArray(item.options)) item.options = [];
+      });
+
+      const STORAGE_KEY = 'story-qna-answers-v1';
+      const OTHER = 'other';
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const progressCount = document.getElementById('progressCount');
+      const slideAnnouncement = document.getElementById('slideAnnouncement');
+      const slidePanel = document.getElementById('slidePanel');
+      const summary = document.getElementById('summary');
+      const summaryCount = document.getElementById('summaryCount');
+      const summaryList = document.getElementById('summaryList');
+      const editBtn = document.getElementById('editBtn');
+      const startOverBtn = document.getElementById('startOverBtn');
+      const saveStatus = document.getElementById('saveStatus');
+
+      const state = { answers: {}, submitted: false, slide: 0 };
+      let nextBtn = null;
+      let currentRefs = null;
+      let transitionTimer = null;
+      let statusTimer = null;
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function pad(num) { return String(num).padStart(2, '0'); }
+
+      function getAnswer(qId) {
+        if (!state.answers[qId]) state.answers[qId] = { selected: null, custom: '' };
+        return state.answers[qId];
+      }
+
+      function isAnswered(answer) {
+        if (!answer || answer.selected === null || answer.selected === undefined) return false;
+        return answer.selected === OTHER ? String(answer.custom || '').trim().length > 0 : true;
+      }
+
+      function answerText(item, answer) {
+        if (!answer || answer.selected === null || answer.selected === undefined) return '';
+        if (answer.selected === OTHER) return String(answer.custom || '').trim();
+        return item.options[answer.selected] || '';
+      }
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+
+          if (parsed.answers && typeof parsed.answers === 'object') {
+            STORY_QNA_SLIDES.forEach(function (item) {
+              const entry = parsed.answers[item.id];
+              if (!entry || typeof entry !== 'object') return;
+              let selected = null;
+              if (entry.selected === OTHER) selected = OTHER;
+              else if (Number.isInteger(entry.selected) && entry.selected >= 0 && entry.selected < item.options.length) {
+                selected = entry.selected;
+              }
+              const custom = typeof entry.custom === 'string' ? entry.custom : '';
+              if (selected !== null || custom) state.answers[item.id] = { selected: selected, custom: custom };
+            });
+          }
+          state.submitted = Boolean(parsed.submitted);
+          if (Number.isInteger(parsed.slide)) {
+            state.slide = Math.max(0, Math.min(STORY_QNA_SLIDES.length - 1, parsed.slide));
+          }
+        } catch (err) {
+          // Storage may be unavailable (private mode, restricted file origin) — ignore.
+        }
+      }
+
+      function save() {
+        try {
+          const stored = {};
+          Object.keys(state.answers).forEach(function (qId) {
+            const answer = state.answers[qId];
+            const hasSelection = answer.selected !== null && answer.selected !== undefined;
+            if (hasSelection || String(answer.custom || '').length > 0) {
+              stored[qId] = { selected: answer.selected, custom: answer.custom || '' };
+            }
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            answers: stored, submitted: state.submitted, slide: state.slide
+          }));
+        } catch (err) {
+          // Ignore storage quota / permission errors.
+        }
+      }
+
+      function updateHeader() {
+        progressCount.textContent = pad(state.slide + 1) + ' / ' + pad(STORY_QNA_SLIDES.length);
+      }
+
+      function updateNav() {
+        const item = STORY_QNA_SLIDES[state.slide];
+        const isLast = state.slide === STORY_QNA_SLIDES.length - 1;
+        const answered = isAnswered(getAnswer(item.id));
+
+        nextBtn.querySelector('.btn-label').textContent = isLast ? 'Finish & View Summary' : 'Next';
+        nextBtn.classList.toggle('is-pending', !answered);
+      }
+
+      function syncOptions(item, focusOther) {
+        if (!currentRefs) return;
+        const answer = getAnswer(item.id);
+        const isOther = answer.selected === OTHER;
+
+        currentRefs.group.querySelectorAll('.option').forEach(function (btn) {
+          const value = btn.dataset.value === OTHER ? OTHER : Number(btn.dataset.value);
+          const active = value === answer.selected;
+          btn.classList.toggle('is-selected', active);
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+
+        currentRefs.textarea.value = answer.custom || '';
+        currentRefs.field.classList.toggle('is-open', isOther);
+        currentRefs.field.setAttribute('aria-hidden', isOther ? 'false' : 'true');
+        if (isOther) {
+          currentRefs.textarea.removeAttribute('tabindex');
+          if (focusOther) {
+            currentRefs.textarea.focus({ preventScroll: true });
+            // Scroll once the reveal has expanded, only if the field is still active.
+            setTimeout(function () {
+              if (getAnswer(item.id).selected === OTHER && document.activeElement === currentRefs.textarea) {
+                currentRefs.textarea.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+              }
+            }, reduceMotion ? 0 : 420);
+          }
+        } else {
+          currentRefs.textarea.tabIndex = -1;
+        }
+      }
+
+      function renderSlide(index) {
+        const item = STORY_QNA_SLIDES[index];
+        if (!item) return;
+        slidePanel.innerHTML = '';
+        currentRefs = null;
+
+        // Story section at the top of the shared card
+        const story = el('section', 'story-section');
+        story.setAttribute('aria-labelledby', 'storyTitle-' + item.id);
+        story.appendChild(el('p', 'part-label', 'PART ' + pad(index + 1)));
+        if (item.storyTitle) {
+          const title = el('h2', 'story-title', item.storyTitle);
+          title.id = 'storyTitle-' + item.id;
+          story.appendChild(title);
+        } else {
+          const srTitle = el('h2', 'sr-only', 'Part ' + pad(index + 1));
+          srTitle.id = 'storyTitle-' + item.id;
+          story.appendChild(srTitle);
+        }
+        const storyBody = el('div', 'story-body');
+        item.storyText.forEach(function (paragraph) {
+          storyBody.appendChild(el('p', 'story-paragraph', paragraph));
+        });
+        story.appendChild(storyBody);
+        slidePanel.appendChild(story);
+
+        // Hairline divider
+        const divider = el('div', 'section-divider');
+        divider.appendChild(el('span', 'divider-line'));
+        divider.appendChild(el('span', 'divider-label', 'A question for you'));
+        divider.appendChild(el('span', 'divider-line'));
+        slidePanel.appendChild(divider);
+
+        // Question block underneath
+        const question = el('section', 'question-block');
+        question.setAttribute('aria-labelledby', 'question-' + item.id);
+        const qTitle = el('h2', 'question-text', item.question);
+        qTitle.id = 'question-' + item.id;
+        question.appendChild(qTitle);
+
+        const group = el('div', 'q-options');
+        group.setAttribute('role', 'radiogroup');
+        group.setAttribute('aria-label', item.question);
+
+        item.options.forEach(function (label, optionIndex) {
+          const btn = el('button', 'option');
+          btn.type = 'button';
+          btn.dataset.value = String(optionIndex);
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', 'false');
+          btn.appendChild(el('span', 'option-mark'));
+          btn.appendChild(el('span', 'option-label', label));
+          group.appendChild(btn);
+        });
+
+        const otherBtn = el('button', 'option option--other');
+        otherBtn.type = 'button';
+        otherBtn.dataset.value = OTHER;
+        otherBtn.setAttribute('role', 'radio');
+        otherBtn.setAttribute('aria-checked', 'false');
+        otherBtn.appendChild(el('span', 'option-mark'));
+        otherBtn.appendChild(el('span', 'option-label', 'Other'));
+        otherBtn.appendChild(el('span', 'option-hint', 'write your own'));
+        group.appendChild(otherBtn);
+        question.appendChild(group);
+
+        const field = el('div', 'other-field');
+        field.setAttribute('aria-hidden', 'true');
+        const inputId = 'other-' + item.id;
+        const label = el('label', 'sr-only', 'Your own answer for question ' + (index + 1));
+        label.htmlFor = inputId;
+        const textarea = el('textarea', 'other-input');
+        textarea.id = inputId;
+        textarea.rows = 3;
+        textarea.placeholder = 'Write your own answer...';
+        textarea.tabIndex = -1;
+        field.appendChild(label);
+        field.appendChild(textarea);
+        field.appendChild(el('p', 'other-hint', 'Your words stay in this browser.'));
+        question.appendChild(field);
+        slidePanel.appendChild(question);
+
+        // Bottom action anchored inside the same card.
+        const deckNav = el('div', 'deck-nav');
+        nextBtn = el('button', 'btn-primary is-pending');
+        nextBtn.id = 'nextBtn';
+        nextBtn.type = 'button';
+        nextBtn.appendChild(el('span', 'btn-label', 'Next'));
+        nextBtn.insertAdjacentHTML('beforeend',
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>');
+        nextBtn.addEventListener('click', function () {
+          if (state.slide < STORY_QNA_SLIDES.length - 1) {
+            goTo(state.slide + 1);
+          } else {
+            state.submitted = true;
+            save();
+            showSummary(true);
+          }
+        });
+        deckNav.appendChild(nextBtn);
+        slidePanel.appendChild(deckNav);
+
+        // Radio-style single selection — scoped to this slide's option group.
+        group.addEventListener('click', function (event) {
+          const btn = event.target.closest('.option');
+          if (!btn || !group.contains(btn)) return;
+          const value = btn.dataset.value === OTHER ? OTHER : Number(btn.dataset.value);
+          const answer = getAnswer(item.id);
+          const focusField = value === OTHER;
+          answer.selected = value;
+          syncOptions(item, focusField);
+          updateHeader();
+          updateNav();
+          save();
+        });
+
+        // Plain input handling — no keydown interception, so spaces, arrows,
+        // and Enter/newlines work normally.
+        textarea.addEventListener('input', function () {
+          getAnswer(item.id).custom = textarea.value;
+          updateHeader();
+          updateNav();
+          save();
+        });
+
+        currentRefs = { group: group, field: field, textarea: textarea };
+        syncOptions(item, false);
+        updateHeader();
+        updateNav();
+        slideAnnouncement.textContent = 'Part ' + pad(index + 1) + ' of ' + pad(STORY_QNA_SLIDES.length) +
+          (item.storyTitle ? ': ' + item.storyTitle : '');
+      }
+
+      function goTo(index) {
+        const target = Math.max(0, Math.min(STORY_QNA_SLIDES.length - 1, index));
+        if (target === state.slide || state.submitted || !STORY_QNA_SLIDES.length) return;
+        const delay = reduceMotion ? 0 : 180;
+
+        clearTimeout(transitionTimer);
+        state.slide = target;
+        save();
+        updateHeader();
+
+        slidePanel.classList.add('is-leaving');
+        transitionTimer = setTimeout(function () {
+          renderSlide(target);
+          slidePanel.classList.remove('is-leaving');
+          slidePanel.classList.add('is-entering');
+          void slidePanel.offsetHeight;
+          requestAnimationFrame(function () {
+            slidePanel.classList.remove('is-entering');
+          });
+          window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }, delay);
+      }
+
+      function renderSummary() {
+        const total = STORY_QNA_SLIDES.length;
+        const answered = STORY_QNA_SLIDES.filter(function (item) {
+          return isAnswered(getAnswer(item.id));
+        }).length;
+        summaryCount.textContent = answered + ' of ' + total + ' answered';
+        summaryList.innerHTML = '';
+
+        STORY_QNA_SLIDES.forEach(function (item, index) {
+          const text = answerText(item, getAnswer(item.id));
+          const entry = el('article', 'summary-item' + (text ? '' : ' is-empty'));
+          const head = el('div', 'summary-item-head');
+          head.appendChild(el('span', 'summary-part', 'PART ' + pad(index + 1)));
+          if (item.storyTitle) head.appendChild(el('h3', 'summary-story', item.storyTitle));
+          entry.appendChild(head);
+          if (item.question) entry.appendChild(el('p', 'summary-question', item.question));
+          entry.appendChild(el('p', 'summary-answer', text || 'Not answered'));
+          summaryList.appendChild(entry);
+        });
+      }
+
+      function showStatus(message) {
+        saveStatus.textContent = message;
+        saveStatus.classList.add('is-visible');
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(function () {
+          saveStatus.classList.remove('is-visible');
+        }, 3200);
+      }
+
+      function showSummary(scroll) {
+        renderSummary();
+        slidePanel.hidden = true;
+        summary.hidden = false;
+        if (!summary.classList.contains('is-visible')) {
+          void summary.offsetHeight; // Flush layout so the reveal transition runs.
+          summary.classList.add('is-visible');
+        }
+        updateHeader();
+        slideAnnouncement.textContent = 'Summary of your answers';
+        if (scroll) window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+
+      function hideSummary(scroll) {
+        summary.classList.remove('is-visible');
+        summary.hidden = true;
+        slidePanel.hidden = false;
+        renderSlide(state.slide);
+        if (scroll) window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+
+      editBtn.addEventListener('click', function () {
+        state.submitted = false;
+        const firstUnanswered = STORY_QNA_SLIDES.findIndex(function (item) {
+          return !isAnswered(getAnswer(item.id));
+        });
+        state.slide = firstUnanswered === -1 ? STORY_QNA_SLIDES.length - 1 : firstUnanswered;
+        save();
+        hideSummary(true);
+      });
+
+      startOverBtn.addEventListener('click', function () {
+        state.answers = {};
+        state.submitted = false;
+        state.slide = 0;
+        save();
+        hideSummary(true);
+        showStatus('All answers cleared.');
+      });
+
+      loadSaved();
+      renderSlide(state.slide);
+      if (state.submitted) showSummary(false);
+    })();
+  </script>
+</body>
+</html>

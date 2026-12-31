@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Hello World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root { --paper:#FAF6F1; --ink:#2A2522; --muted:#6A625D; --accent:#7A4A4A; --line:rgba(42,37,34,0.14); }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100svh; display:grid; place-items:center; padding:32px 20px; font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:radial-gradient(ellipse 700px 500px at 15% 15%, #F1E8E2 0%, transparent 70%), radial-gradient(ellipse 600px 500px at 85% 80%, #ECE5EE 0%, transparent 70%), var(--paper); }
+    .card { width:min(100%,560px); padding:48px 36px; text-align:center; background:rgba(255,253,251,0.82); border:1px solid var(--line); border-radius:8px; box-shadow:0 14px 40px rgba(42,37,34,0.06); }
+    .eyebrow { margin:0 0 16px; font-size:12px; font-weight:500; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); }
+    h1 { margin:0; font-family:'Playfair Display',Georgia,serif; font-size:clamp(2.2rem,7vw,4rem); line-height:1.1; color:var(--ink); }
+    .back-link { display:inline-flex; align-items:center; gap:10px; margin-top:32px; padding:12px 16px; font-size:14px; color:var(--accent); text-decoration:none; border:1px solid rgba(122,74,74,0.22); border-radius:4px; transition:transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease; }
+    .back-link:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(42,37,34,0.08); background:rgba(255,255,255,0.5); }
+    .back-link:focus-visible { outline:2px solid #A06A6A; outline-offset:3px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">QNA</p>
+    <h1>Hello World</h1>
+    <a class="back-link" href="index.html" aria-label="Back to story">
+      <span aria-hidden="true">&larr;</span>
+      <span>Back to story</span>
+    </a>
+  </main>
+</body>
+</html>
